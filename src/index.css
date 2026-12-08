@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body { margin: 0; background: #121212; color: #F5F5F0; font-family: 'Inter', system-ui, sans-serif; overflow: hidden; }
+#root { width: 100vw; height: 100vh; }
+canvas { touch-action: none; outline: none; }
