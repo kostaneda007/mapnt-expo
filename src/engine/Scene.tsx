@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
-import { PointerLockControls } from '@react-three/drei';
+import { PointerLockControls, ContactShadows } from '@react-three/drei';
 import { Suspense } from 'react';
 import { Pavilion } from '../features/pavilion/Pavilion';
 import { Stand } from '../features/stands/Stand';
@@ -14,14 +14,39 @@ export const Scene = () => {
   const cameraMode = useExpoStore(s => s.cameraMode);
   const selectedStand = useExpoStore(s => s.selectedStand);
   return (
-    <Canvas shadows camera={{ fov: 75, near: 0.1, far: 1000, position: [0, 1.7, 20] }}
-      gl={{ antialias: true, alpha: false }} dpr={[1, 1.5]}>
+    <Canvas shadows camera={{ fov: 60, near: 0.1, far: 1000, position: [0, 1.7, 20] }}
+      gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }} dpr={[1, 1.5]}>
       <color attach="background" args={['#0a0a0a']} />
-      <fog attach="fog" args={['#0a0a0a', 25, 70]} />
-      <ambientLight intensity={0.45} />
-      <hemisphereLight args={['#cfd8e3', '#2a2418', 0.5]} />
-      <directionalLight position={[10, 20, 10]} intensity={1.4} castShadow shadow-mapSize={[2048, 2048]}
-        shadow-camera-far={60} shadow-camera-left={-25} shadow-camera-right={25} shadow-camera-top={25} shadow-camera-bottom={-25} />
+      <fog attach="fog" args={['#0a0a0a', 30, 80]} />
+      
+      {/* Основное освещение */}
+      <ambientLight intensity={0.3} />
+      <hemisphereLight args={['#cfd8e3', '#2a2418', 0.4]} />
+      
+      {/* Направленный свет с мягкими тенями */}
+      <directionalLight 
+        position={[15, 25, 10]} 
+        intensity={1.2} 
+        castShadow 
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-far={80}
+        shadow-camera-left={-30}
+        shadow-camera-right={30}
+        shadow-camera-top={30}
+        shadow-camera-bottom={-30}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.02}
+      />
+      
+      {/* Контактные тени под стендами */}
+      <ContactShadows 
+        position={[0, 0.01, 0]} 
+        opacity={0.6} 
+        scale={50} 
+        blur={2.5} 
+        far={10} 
+      />
+      
       <Suspense fallback={null}>
         <Physics gravity={[0, -9.81, 0]}>
           <Pavilion />
@@ -31,6 +56,7 @@ export const Scene = () => {
         <BoothLayer />
         <ThemedExhibits />
       </Suspense>
+      
       {cameraMode === 'fps' && !selectedStand && <PointerLockControls />}
     </Canvas>
   );
